@@ -1,50 +1,76 @@
-# FSWEB-s19-Challenge
+# Twitter API — Full Stack Capstone
 
-Twitter Api
+Spring Boot + PostgreSQL REST API and a small React frontend. Backend runs at **http://localhost:3000**, frontend at **http://localhost:3200**.
 
-Hedef:
+## Requirements
+- Java 17+
+- Maven 3.9+
+- PostgreSQL 15+
+- Node.js 18+ and npm
 
-  Bu projenini amacı Spring Boot ile ilgili öğrendiğimiz tüm konuları Pratik etmek amacıyla bir Backend projesi tasarlamaktır.
-  Amacımız Twitter uygulamasını biz yazsaydık nasıl yazardık ? Nelere dikkat ederdik Design ve Implementation kısımlarını nasıl yapardık bunu test etmektir.
+## Database
+Create or use a PostgreSQL database. Default connection is:
+- URL: jdbc:postgresql://localhost:5432/postgres
+- Username: postgres
+- Password: supplied through the DB_PASSWORD environment variable
 
-# Fonksiyonel Zorunluluklar
+Do not commit database passwords. Set the values in your shell before starting the backend:
 
-- Proje Spring Boot teknolojisi kullanarak dizayn edilecektir. Veritabanı olarak PostgreSQL kullanılacaktır.
-- Endpoints:
+```bash
+export DB_URL=jdbc:postgresql://localhost:5432/postgres
+export DB_USERNAME=postgres
+export DB_PASSWORD='YOUR_POSTGRES_PASSWORD'
+```
 
-    ### EASY
-     *  http://localhost:3000/tweet[POST] => Tweet oluşturma ve veritabanına kaydetme. Tweet'in hangi kullanıcıya ait olduğu mutlaka tutulmalıdır. Anonym tweetler olmamalıdır.
-     *  http://localhost:3000/tweet/findByUserId[GET] => Bir kullanıcının tüm tweetlerini getirmelidir.
-     *  http://localhost:3000/tweet/findById[GET] => Bir tweet için tüm bilgilerini getirmelidir.
-     *  http://localhost:3000/tweet/:id[PUT] => Bir tweet üzerinde değiştirelecek kısımları update etmek için kullanılmalıdır.
-     *  http://localhost:3000/tweet/:id[DELETE] => Id bilgisi verilen tweeti silmek için kullanılır.(Sadece tweet sahibi ilgili tweeti silebilimelidir.)
+The schema is created/updated by Hibernate on startup (`spring.jpa.hibernate.ddl-auto=update`).
 
-    ### MEDIUM
-     * http://localhost:3000/comment/[POST] => Bir tweete bir kullanıcı tarafından yorum yazılmasını sağlar.
-     * http://localhost:3000/comment/:id[PUT] => Bir tweete bir kullanıcı tarafından yapılan yorumun update edilmesine olanak sağlar.
-     * http://localhost:3000/comment/:id[DELETE] => Bir tweete bir kullanıcı tarafından yapılan yorumun silinmesini sağlar(Sadece tweet sahibi veya yorum sahibi ilgili yorumu silebilmelidir).
-     * http://localhost:3000/like/[POST] => Bir tweete bir kullanıcı tarafından like atılmasını sağlar.
-     *  http://localhost:3000/dislike/[POST] => Bir tweete bir kullanıcı tarafından like atıldıysa bunun silinmesini sağlar.
-	
-    ### HARD
-     * http://localhost:3000/retweet/[POST] => Bir tweetin bir kullanıcı tarafından retweet edilmesini sağlar.(Twitter üzerinden retweet özelliğini test ediniz.)
-     * http://localhost:3000/retweet/:id[DELETE] => Retweet edilmiş bir tweetin silinmesi sağlanmalıdır.    
+## Run backend
+```bash
+cd backend
+mvn clean test
+mvn spring-boot:run
+```
 
-# Mimari Zorunluluklar
+## Run frontend
+In a second terminal:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open http://localhost:3200.
 
- - Apimizi hazırlarkan öncelikle tweet, user, comment, like, retweet gibi özellikleri ekleyebilmek adına veritabanımızın nasıl olması gerektiği ile ilgili bir hazırlık yapmalıyız.
-   Veritabanı dizaynı proje için yapmamız gereken ilk adım.
- - Controller/Service/Repository/Entity katmanlı mimarisi üzerinde sisteminizi dizayn etmelisiniz. 
- - Sisteminiz için tek bir merkezden Global Exception Handling yapmanız beklenmektedir.
- - Sisteminizde Entity katmanınız üzerinde veritabanınıza gidecek olan fieldlar için validasyon yapmış olmanız beklenmektedir.
- - Dependency Injection kurallarına uymalısınız.
- - Yukarda bahsedilen endpointler dışında /register ve /login isminde 2 tane daha endpointiniz olmalı ve security katmanını Spring Security kullanarak yönetmelisiniz.
- - Projenizde yazılmış fonksiyonları %30'u için Unit Test yazmanız baklenmektedir.
+## Authentication
+- `POST /register` — JSON: `{"username":"emre","email":"emre@example.com","password":"password123"}`
+- `POST /login` — JSON: `{"email":"emre@example.com","password":"password123"}`
 
+Passwords are stored with BCrypt. Authenticated API calls use HTTP Basic with the registered email and password. The frontend handles this automatically after login. For production deployment, use HTTPS and a token-based authentication flow.
 
-# FullStack Developer Muscles:
+## Endpoints
+All endpoints except register/login require authentication.
 
-  - Twitter Api için bir React ön yüzü oluşturunuz. Bu React ön yüzünün çok detaylı olmasına gerek yoktur. Mesela kullanıcının tüm tweetlerini ekrana basan bir component dizaynı yapılabilir.
-  - Burada amacımız CORS hatası denilen bir problemi gözlemleyip bunun çözümünü tecrübe etmektir. React uygulamanızı 3200 portundan ayağa kaldırınız. 
-  - Component'iniz üzerinde kendi yazdığınız endpointlerden biri olan http://localhost:3000/tweet/findByUserId adresine get requesti atınız. Gelen tweetleri ekrana bastırınız.
-  - Karşılaştığınız CORS hatasını nasıl çözersiniz ?
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | /tweet | Create a tweet for the authenticated user |
+| GET | /tweet/findByUserId?userId={id} | List a user's tweets |
+| GET | /tweet/findById?id={id} | Get tweet detail |
+| PUT | /tweet/{id} | Update own tweet |
+| DELETE | /tweet/{id} | Delete own tweet |
+| POST | /comment | Create comment; JSON: `{"tweetId":1,"content":"Nice!"}` |
+| PUT | /comment/{id} | Update own comment |
+| DELETE | /comment/{id} | Delete as comment author or tweet owner |
+| POST | /like | Like tweet; JSON: `{"tweetId":1}` |
+| POST | /dislike | Remove current user's like; JSON: `{"tweetId":1}` |
+| POST | /retweet | Retweet; JSON: `{"tweetId":1}` |
+| DELETE | /retweet/{id} | Remove own retweet |
+
+Tweet JSON: `{"content":"Hello world"}`. Comment update JSON: `{"content":"Edited comment"}`.
+
+## Architecture
+`controller → service → repository → entity`, with DTOs for API payloads, Spring Security, BCrypt, bean validation, centralized exception handling, PostgreSQL persistence and service unit tests.
+
+## CORS
+Spring Security CORS configuration allows the React origin `http://localhost:3200` and the required methods/headers.
+
+## Frontend
+The React app supports registration, login, creating a tweet, listing the authenticated user's tweets, refreshing the list and deleting one's own tweets.
