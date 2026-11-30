@@ -43,8 +43,9 @@ Open http://localhost:3200.
 ## Authentication
 - `POST /register` — JSON: `{"username":"emre","email":"emre@example.com","password":"password123"}`
 - `POST /login` — JSON: `{"email":"emre@example.com","password":"password123"}`
+- `PUT /password` — authenticated; JSON: `{"currentPassword":"password123","newPassword":"newpassword456"}`
 
-Passwords are stored with BCrypt. Authenticated API calls use HTTP Basic with the registered email and password. The frontend handles this automatically after login. For production deployment, use HTTPS and a token-based authentication flow.
+Passwords are stored with BCrypt. Authenticated API calls use HTTP Basic with the registered email and password. The frontend handles this automatically and updates its in-memory credentials after a successful password change. For production deployment, use HTTPS and a token-based authentication flow.
 
 ## Endpoints
 All endpoints except register/login require authentication.
@@ -73,4 +74,4 @@ Tweet JSON: `{"content":"Hello world"}`. Comment update JSON: `{"content":"Edite
 Spring Security CORS configuration allows the React origin `http://localhost:3200` and the required methods/headers.
 
 ## Frontend
-The React app supports registration, login, creating a tweet, listing the authenticated user's tweets, refreshing the list and deleting one's own tweets.
+The React app supports registration, login, changing the current user's password, creating a tweet, listing the authenticated user's tweets, refreshing the list and deleting one's own tweets.
