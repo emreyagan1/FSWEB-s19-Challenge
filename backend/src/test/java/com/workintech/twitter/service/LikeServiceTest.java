@@ -1,0 +1,8 @@
+package com.workintech.twitter.service;
+import com.workintech.twitter.dto.InteractionRequest;import com.workintech.twitter.entity.*;import com.workintech.twitter.exception.BadRequestException;import com.workintech.twitter.repository.*;import org.junit.jupiter.api.Test;import org.junit.jupiter.api.extension.ExtendWith;import org.mockito.*;import org.mockito.junit.jupiter.MockitoExtension;import java.util.Optional;import static org.junit.jupiter.api.Assertions.*;import static org.mockito.Mockito.*;
+@ExtendWith(MockitoExtension.class) class LikeServiceTest{
+ @Mock TweetLikeRepository likes;@Mock TweetRepository tweets;@InjectMocks LikeService service;
+ @Test void likeRejectsDuplicate(){User u=new User();u.setId(1L);Tweet t=new Tweet();t.setId(2L);when(tweets.findById(2L)).thenReturn(Optional.of(t));when(likes.existsByUser_IdAndTweet_Id(1L,2L)).thenReturn(true);assertThrows(BadRequestException.class,()->service.like(new InteractionRequest(2L),u));verify(likes,never()).save(any());}
+ @Test void likeSavesNewLike(){User u=new User();u.setId(1L);Tweet t=new Tweet();t.setId(2L);when(tweets.findById(2L)).thenReturn(Optional.of(t));when(likes.existsByUser_IdAndTweet_Id(1L,2L)).thenReturn(false);assertEquals("Tweet liked",service.like(new InteractionRequest(2L),u));verify(likes).save(any());}
+ @Test void dislikeRemovesExistingLike(){User u=new User();u.setId(1L);Tweet t=new Tweet();TweetLike l=new TweetLike();when(likes.findByUser_IdAndTweet_Id(1L,9L)).thenReturn(Optional.of(l));assertEquals("Like removed",service.dislike(new InteractionRequest(9L),u));verify(likes).delete(l);}
+}

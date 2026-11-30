@@ -1,0 +1,8 @@
+package com.workintech.twitter.service;
+import com.workintech.twitter.dto.*;import com.workintech.twitter.entity.*;import com.workintech.twitter.exception.ForbiddenException;import com.workintech.twitter.repository.*;import org.junit.jupiter.api.Test;import org.junit.jupiter.api.extension.ExtendWith;import org.mockito.*;import org.mockito.junit.jupiter.MockitoExtension;import java.util.Optional;import static org.junit.jupiter.api.Assertions.*;import static org.mockito.ArgumentMatchers.any;import static org.mockito.Mockito.*;
+@ExtendWith(MockitoExtension.class) class CommentServiceTest{
+ @Mock CommentRepository comments;@Mock TweetRepository tweets;@InjectMocks CommentService service;
+ @Test void createCommentForExistingTweet(){User u=new User();u.setId(1L);u.setDisplayName("writer");Tweet t=new Tweet();t.setId(5L);when(tweets.findById(5L)).thenReturn(Optional.of(t));when(comments.save(any())).thenAnswer(i->i.getArgument(0));service.create(new CommentRequest(5L,"nice"),u);verify(comments).save(any());}
+ @Test void updateRejectsAnotherAuthor(){User owner=new User();owner.setId(1L);User other=new User();other.setId(2L);Tweet t=new Tweet();t.setId(5L);t.setUser(owner);Comment c=new Comment();c.setId(3L);c.setUser(owner);c.setTweet(t);when(comments.findById(3L)).thenReturn(Optional.of(c));assertThrows(ForbiddenException.class,()->service.update(3L,new CommentUpdateRequest("edit"),other));}
+ @Test void tweetOwnerCanDeleteComment(){User owner=new User();owner.setId(1L);User writer=new User();writer.setId(2L);Tweet t=new Tweet();t.setUser(owner);Comment c=new Comment();c.setId(3L);c.setTweet(t);c.setUser(writer);when(comments.findById(3L)).thenReturn(Optional.of(c));service.delete(3L,owner);verify(comments).delete(c);}
+}

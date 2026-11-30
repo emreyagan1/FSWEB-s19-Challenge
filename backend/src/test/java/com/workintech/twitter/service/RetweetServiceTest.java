@@ -1,0 +1,8 @@
+package com.workintech.twitter.service;
+import com.workintech.twitter.dto.InteractionRequest;import com.workintech.twitter.entity.*;import com.workintech.twitter.exception.ForbiddenException;import com.workintech.twitter.repository.*;import org.junit.jupiter.api.Test;import org.junit.jupiter.api.extension.ExtendWith;import org.mockito.*;import org.mockito.junit.jupiter.MockitoExtension;import java.util.Optional;import static org.junit.jupiter.api.Assertions.*;import static org.mockito.Mockito.*;
+@ExtendWith(MockitoExtension.class) class RetweetServiceTest{
+ @Mock RetweetRepository retweets;@Mock TweetRepository tweets;@InjectMocks RetweetService service;
+ @Test void createsRetweet(){User u=new User();u.setId(1L);Tweet t=new Tweet();t.setId(2L);when(tweets.findById(2L)).thenReturn(Optional.of(t));when(retweets.existsByUser_IdAndTweet_Id(1L,2L)).thenReturn(false);assertEquals("Tweet retweeted",service.create(new InteractionRequest(2L),u));verify(retweets).save(any());}
+ @Test void rejectsDuplicateRetweet(){User u=new User();u.setId(1L);Tweet t=new Tweet();t.setId(2L);when(tweets.findById(2L)).thenReturn(Optional.of(t));when(retweets.existsByUser_IdAndTweet_Id(1L,2L)).thenReturn(true);assertThrows(com.workintech.twitter.exception.BadRequestException.class,()->service.create(new InteractionRequest(2L),u));}
+ @Test void deleteRejectsAnotherUser(){User owner=new User();owner.setId(1L);User other=new User();other.setId(2L);Retweet r=new Retweet();r.setUser(owner);when(retweets.findById(3L)).thenReturn(Optional.of(r));assertThrows(ForbiddenException.class,()->service.delete(3L,other));}
+}
