@@ -1,77 +1,73 @@
-# Twitter API — Full Stack Capstone
+# Chirp — Social Posting App (Full-Stack Capstone)
 
-Spring Boot + PostgreSQL REST API and a small React frontend. Backend runs at **http://localhost:3000**, frontend at **http://localhost:3200**.
+A learning project that pairs a React client with a Spring Boot REST API and PostgreSQL persistence. It demonstrates account registration/login, authenticated tweet creation, listing and deletion, and password changes.
 
-## Requirements
-- Java 17+
-- Maven 3.9+
-- PostgreSQL 15+
-- Node.js 18+ and npm
+## Tech stack
 
-## Database
-Create or use a PostgreSQL database. Default connection is:
-- URL: jdbc:postgresql://localhost:5432/postgres
-- Username: postgres
-- Password: supplied through the DB_PASSWORD environment variable
+- **Frontend:** React 18, Vite
+- **Backend:** Java 17, Spring Boot 3, Spring Web, Spring Data JPA, Spring Security, Bean Validation
+- **Database:** PostgreSQL
+- **Build:** Maven, npm
 
-Do not commit database passwords. Set the values in your shell before starting the backend:
+## Features implemented
+
+- User registration and login
+- Password hashing with BCrypt
+- Authenticated tweet creation and retrieval
+- Tweet deletion by its owner
+- Password change flow
+- API endpoints for tweets, comments, likes, dislikes, and retweets
+- Frontend screens for authentication and a basic personal feed
+
+The README documents the broader API surface; verify each endpoint and its authorization rules before treating every endpoint as production-ready.
+
+## Run locally
+
+### Backend
+
+Requirements: Java 17+, Maven, PostgreSQL.
+
+Configure the database through environment variables. Example:
 
 ```bash
-export DB_URL=jdbc:postgresql://localhost:5432/postgres
-export DB_USERNAME=postgres
-export DB_PASSWORD='YOUR_POSTGRES_PASSWORD'
-```
-
-The schema is created/updated by Hibernate on startup (`spring.jpa.hibernate.ddl-auto=update`).
-
-## Run backend
-```bash
+export DB_URL='jdbc:postgresql://localhost:5432/postgres'
+export DB_USERNAME='postgres'
+export DB_PASSWORD='your-local-password'
 cd backend
 mvn clean test
 mvn spring-boot:run
 ```
 
-## Run frontend
+The backend listens on port `3000`.
+
+### Frontend
+
 In a second terminal:
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Open http://localhost:3200.
 
-## Authentication
-- `POST /register` — JSON: `{"username":"emre","email":"emre@example.com","password":"password123"}`
-- `POST /login` — JSON: `{"email":"emre@example.com","password":"password123"}`
-- `PUT /password` — authenticated; JSON: `{"currentPassword":"password123","newPassword":"newpassword456"}`
+The Vite development server is configured for port `3200`.
 
-Passwords are stored with BCrypt. Authenticated API calls use HTTP Basic with the registered email and password. The frontend handles this automatically and updates its in-memory credentials after a successful password change. For production deployment, use HTTPS and a token-based authentication flow.
+## Security notes and limitations
 
-## Endpoints
-All endpoints except register/login require authentication.
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | /tweet | Create a tweet for the authenticated user |
-| GET | /tweet/findByUserId?userId={id} | List a user's tweets |
-| GET | /tweet/findById?id={id} | Get tweet detail |
-| PUT | /tweet/{id} | Update own tweet |
-| DELETE | /tweet/{id} | Delete own tweet |
-| POST | /comment | Create comment; JSON: `{"tweetId":1,"content":"Nice!"}` |
-| PUT | /comment/{id} | Update own comment |
-| DELETE | /comment/{id} | Delete as comment author or tweet owner |
-| POST | /like | Like tweet; JSON: `{"tweetId":1}` |
-| POST | /dislike | Remove current user's like; JSON: `{"tweetId":1}` |
-| POST | /retweet | Retweet; JSON: `{"tweetId":1}` |
-| DELETE | /retweet/{id} | Remove own retweet |
-
-Tweet JSON: `{"content":"Hello world"}`. Comment update JSON: `{"content":"Edited comment"}`.
+- Never commit real database passwords, tokens, or production credentials. Use environment variables or a local untracked configuration file.
+- The frontend currently sends HTTP Basic credentials to the API. Use HTTPS and replace this with a safer token/session approach before any public production deployment.
+- Configure CORS, database permissions, password policy, rate limiting, and error handling for the target environment.
+- The default database URL points to a local development database; do not expose a production database publicly.
+- This is an educational portfolio project, not a production-hardened social network.
 
 ## Architecture
-`controller → service → repository → entity`, with DTOs for API payloads, Spring Security, BCrypt, bean validation, centralized exception handling, PostgreSQL persistence and service unit tests.
 
-## CORS
-Spring Security CORS configuration allows the React origin `http://localhost:3200` and the required methods/headers.
+The backend follows a controller/service/repository/entity structure with DTOs, Spring Security, BCrypt, validation, and PostgreSQL persistence.
 
-## Frontend
-The React app supports registration, login, changing the current user's password, creating a tweet, listing the authenticated user's tweets, refreshing the list and deleting one's own tweets.
+## Next improvements
+
+- Add integration tests for authentication and all protected endpoints.
+- Review authorization checks for every read/write operation.
+- Replace HTTP Basic with a token-based authentication flow.
+- Add API documentation and deployment instructions.
+- Add screenshots and a short demo after verifying the app locally.
